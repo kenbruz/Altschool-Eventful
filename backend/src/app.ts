@@ -1,3 +1,5 @@
+import swaggerUi from "swagger-ui-express";
+import { openapi } from "./docs/openapi";
 import reminderRoutes from "./modules/reminders/reminders.routes";
 import express from "express";
 import cors from "cors";
@@ -39,4 +41,5 @@ app.use("/api/checkin", checkinRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use("/api/reminders", reminderRoutes);
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openapi));
 app.use(errorHandler); // always last
