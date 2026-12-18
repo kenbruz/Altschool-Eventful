@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CREATOR
+  EVENTEE
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  CANCELLED
+  FAILED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(EVENTEE)
+  createdAt    DateTime @default(now())
+
+  events        Event[]
+  payments      Payment[]
+  tickets       Ticket[]
+  checkIns      CheckIn[]
+  userReminders UserReminder[]
+  notifications Notification[]
+}
+
+model Category {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  slug   String  @unique
+  events Event[]
+}
+
+model Event {
+  id          String      @id @default(uuid())
+  creatorId   String
+  categoryId  Int
+  title       String
+  description String
+  imageUrl    String?
+  venue       String
+  city        String
+  startsAt    DateTime
+  priceKobo   Int
+  capacity    Int
+  ticketsSold Int         @default(0)
+  status      EventStatus @default(PUBLISHED)
+  isFeatured  Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  creator          User                   @relation(fields: [creatorId], references: [id])
+  category         Category               @relation(fields: [categoryId], references: [id])
+  payments         Payment[]
+  tickets          Ticket[]
+  reminderDefaults EventReminderDefault[]
+  userReminders    UserReminder[]
+  notifications    Notification[]
+
+  @@index([status, startsAt])
+  @@index([creatorId])
+  @@index([categoryId])
+}
+
+model Payment {
+  id         String        @id @default(uuid())
+  reference  String        @unique
+  userId     String
+  eventId    String
+  quantity   Int
+  amountKobo Int
+  status     PaymentStatus @default(PENDING)
+  paidAt     DateTime?
+  createdAt  DateTime      @default(now())
+
+  user    User     @relation(fields: [userId], references: [id])
+  event   Event    @relation(fields: [eventId], references: [id])
+  tickets Ticket[]
+
+  @@index([userId])
+  @@index([eventId])
+}
+
+model Ticket {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  paymentId String
+  eventId   String
+  ownerId   String
+  createdAt DateTime @default(now())
+
+  payment Payment  @relation(fields: [paymentId], references: [id])
+  event   Event    @relation(fields: [eventId], references: [id])
+  owner   User     @relation(fields: [ownerId], references: [id])
+  checkIn CheckIn?
+
+  @@index([eventId])
+  @@index([ownerId])
+}
+
+model CheckIn {
+  id          String   @id @default(uuid())
+  ticketId    String   @unique
+  scannedById String
+  scannedAt   DateTime @default(now())
+
+  ticket    Ticket @relation(fields: [ticketId], references: [id])
+  scannedBy User   @relation(fields: [scannedById], references: [id])
+}
+
+model EventReminderDefault {
+  id            String @id @default(uuid())
+  eventId       String
+  offsetMinutes Int
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, offsetMinutes])
+}
+
+model UserReminder {
+  id            String @id @default(uuid())
+  userId        String
+  eventId       String
+  offsetMinutes Int
+
+  user  User  @relation(fields: [userId], references: [id])
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId, offsetMinutes])
+}
+
+model Notification {
+  id            String             @id @default(uuid())
+  userId        String
+  eventId       String
+  offsetMinutes Int
+  sendAt        DateTime
+  status        NotificationStatus @default(PENDING)
+  sentAt        DateTime?
+
+  user  User  @relation(fields: [userId], references: [id])
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId, offsetMinutes])
+  @@index([status, sendAt])
+}
