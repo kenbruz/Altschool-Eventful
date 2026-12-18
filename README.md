@@ -1,4 +1,4 @@
-# Eventful
+﻿# Eventful
 
 Eventful is an event management and ticketing platform. Creators publish events, attendees buy tickets with Paystack and receive a unique QR code per ticket, and creators scan the QR codes at the door. It also sends confirmation and reminder emails and gives creators analytics and payment records.
 
@@ -15,7 +15,7 @@ Built for the 3rd Semester Examination.
 - Validation: Zod
 - Security: bcrypt, JWT, helmet, CORS, express-rate-limit
 - Tests: Vitest and Supertest
-- API docs: Postman collection in docs/Eventful.postman_collection.json
+- API docs: Swagger UI at /docs
 - Frontend: React, TypeScript, Vite, Tailwind CSS, React Router, Axios
 
 ## Features
@@ -46,7 +46,6 @@ Built for the 3rd Semester Examination.
           api/         Axios client
           components/  Navbar, Footer, EventCard
           pages/       Home, Events, EventDetails, AuthPage, MyTickets, PaymentCallback, Dashboard, Scan
-      docs/            Postman collection
 
 Each backend module has routes, a controller and a service.
 
@@ -110,7 +109,8 @@ The site runs on http://localhost:5173.
 
 ## API documentation
 
-Import docs/Eventful.postman_collection.json into Postman. Login requests save tokens and ids as variables, so the requests can be run in order.
+Start the backend, then open http://localhost:4000/docs for the Swagger UI.
+Log in with POST /auth/login, copy the token, click Authorize and paste it to try the protected routes.
 
 ## Database design
 
